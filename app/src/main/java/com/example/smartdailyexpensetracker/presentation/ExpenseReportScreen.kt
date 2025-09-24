@@ -1,5 +1,6 @@
 package com.example.smartdailyexpensetracker.presentation
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalGraphicsContext
 import androidx.hilt.navigation.compose.hiltViewModel
 
 
@@ -69,6 +71,7 @@ fun ExpenseReportScreen(
 @Composable
 fun BarChart(data: Map<String, Double>) {
     val max = data.values.maxOrNull() ?: 1.0
+    Log.d("dataGetting", "$data,$max")
 
     Row(
         Modifier.fillMaxWidth(),
@@ -80,6 +83,7 @@ fun BarChart(data: Map<String, Double>) {
                 verticalArrangement = Arrangement.Bottom,
                 modifier = Modifier.height(180.dp)
             ) {
+                // Show value above bar
                 Text(text = "₹${value.toInt()}")
 
                 Canvas(
@@ -87,13 +91,24 @@ fun BarChart(data: Map<String, Double>) {
                         .height(120.dp)
                         .width(24.dp)
                 ) {
-                    val barHeight = (value / max).toFloat() * size.height
+                    // normalize ratio
+                    val ratio = if (max > 0) value / max else 0.0
+                    // ensure minimum visible bar height for non-zero values
+                    val adjustedRatio = when {
+                        ratio == 0.0 -> 0f
+                        ratio < 0.1 -> 0.1f   // at least 10% of max height
+                        else -> ratio.toFloat()
+                    }
+
+                    val barHeight = adjustedRatio * size.height
+
                     drawRect(
                         color = Color(0xFF4CAF50),
                         size = size.copy(height = barHeight)
                     )
                 }
 
+                // Day label below bar
                 Text(text = day)
             }
         }

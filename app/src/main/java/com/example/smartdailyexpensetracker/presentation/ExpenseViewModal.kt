@@ -60,12 +60,24 @@ class ExpenseViewModal@Inject constructor(
                     entry.value.sumOf { it.amount }
                 }
 
-
-                val days = listOf("Sun","Mon","Tue","Wed","Thu","Fri","Sat")
+                val days = getLast7DaysLabels()
                 _weeklyExpenses.value = days.associateWith { grouped[it] ?: 0.0 }
-                Log.d("ReportData", "WeeklyExpenses: $_weeklyExpenses")
+
+                Log.d("ReportData", "WeeklyExpenses: ${_weeklyExpenses.value}")
             }
         }
+    }
+
+    private fun getLast7DaysLabels(): List<String> {
+        val calendar = java.util.Calendar.getInstance()
+        val days = mutableListOf<String>()
+
+        for (i in 6 downTo 0) {
+            val day = calendar.clone() as java.util.Calendar
+            day.add(java.util.Calendar.DAY_OF_YEAR, -i)
+            days.add(SimpleDateFormat("EEE", Locale.getDefault()).format(day.time))
+        }
+        return days
     }
 
 }
